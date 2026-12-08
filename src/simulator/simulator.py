@@ -3,7 +3,7 @@ from src.algorithms import SchedulingAlgorithmInterface
 from src.models import TaskSet, Job, SimulationResult, Execution
 from src.utils import generate_jobs
 
-from typing import List, Tuple, Dict
+from typing import List, Dict
 
 
 class Simulator:
