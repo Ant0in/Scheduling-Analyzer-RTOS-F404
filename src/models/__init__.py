@@ -9,6 +9,7 @@ from .schedulability import Schedulability
 from .partitioning_order import PartitioningOrder
 from .processor_result import ProcessorResult
 from .schedulability_result import SchedulabilityResult
+from .exit_code import ExitCode
 
 from typing import List
 
@@ -28,6 +29,7 @@ __all__: List[str] = [
     "PartitioningOrder",
     "ProcessorResult",
     "SchedulabilityResult",
+    "ExitCode",
 
 ]
 

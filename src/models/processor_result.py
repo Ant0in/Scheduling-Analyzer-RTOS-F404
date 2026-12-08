@@ -13,7 +13,7 @@ class ProcessorResult:
 
     taskset: TaskSet
     analytical_result: Schedulability
-    schedulable: bool
+    schedulable: Optional[bool] = None
     simulation_result: Optional[SimulationResult] = None
 
     @property

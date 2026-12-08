@@ -1,34 +1,30 @@
 
 
-from src.utils import TaskSetFactory, generate_jobs
-from src.models import TaskSet, Task, FeasibilityInterval, Schedulability, PartitioningOrder
-from src.algorithms import EarliestDeadlineFirst, DeadlineMonotonic, RateMonotonic
-from src.simulator.simulator import Simulator
-from src.partitioning import FirstFit, NextFit, BestFit, WorstFit
+import sys
+import argparse
+
+from src.utils import TaskSetFactory
+from src.cl_parser import CL_Parser
+from src.models import TaskSet, SchedulabilityResult
+from src.checker import SchedulabilityChecker
 
 
+def main() -> int:
+
+    args: argparse.Namespace = CL_Parser.parse_arguments()
+
+    taskset: TaskSet = TaskSetFactory.from_file(args.task_file)
+    checker: SchedulabilityChecker = SchedulabilityChecker(
+        algorithm=CL_Parser.ALGORITHMS[args.a](),
+        partitioner=CL_Parser.HEURISTICS[args.h]()
+    )
+
+    result: SchedulabilityResult = checker.check(taskset, args.m, CL_Parser.ORDERS[args.s])
+    return result.exit_code
 
 
 if __name__ == "__main__":
-
-    taskset = TaskSet([
-        Task(offset=0, wcet=6, deadline=10, period=10),
-        Task(offset=0, wcet=6, deadline=10, period=10),
-        Task(offset=0, wcet=6, deadline=10, period=10)
-    ])
-
-    algorithms = [
-        FirstFit(),
-        NextFit(),
-        BestFit(),
-        WorstFit()
-    ]
-
-    for algorithm in algorithms:
-
-        for order in PartitioningOrder:
-
-            assert algorithm.partition(taskset, 2, order) is None
-            assert algorithm.partition(taskset, 3, order) is not None
-    
+    r: int = main()
+    print(f"Exit code: {r}")
+    sys.exit(r)
 

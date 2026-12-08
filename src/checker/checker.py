@@ -23,35 +23,29 @@ class SchedulabilityChecker:
 
         # first try to check if the taskset is schedulable analytically
         schedulability: Schedulability = self.algorithm.analytical_test(taskset)
+        schedulable: Optional[bool] = None
 
         if schedulability == Schedulability.SCHEDULABLE:
-            return ProcessorResult(
-                taskset=taskset,
-                analytical_result=schedulability,
-                schedulable=True,
-            )
+            schedulable = True
 
-        if schedulability == Schedulability.UNSCHEDULABLE:
-            return ProcessorResult(
-                taskset=taskset,
-                analytical_result=schedulability,
-                schedulable=False,
-            )
-
-        # if the analytical test is inconclusive, we can try to simulate the taskset
-        assert schedulability == Schedulability.UNKNOWN, 'weird stuff happened man'
-
-        # we need to simulate the taskset to check if it is schedulable
-        end: int = self.algorithm.feasibility_interval(taskset)
-        simulator: Simulator = Simulator(taskset, self.algorithm, end)
-        results: SimulationResult = simulator.simulate()
+        elif schedulability == Schedulability.UNSCHEDULABLE:
+            schedulable = False
 
         return ProcessorResult(
             taskset=taskset,
             analytical_result=schedulability,
-            schedulable=results.schedulable,
-            simulation_result=results,
+            schedulable=schedulable
         )
+
+    def simulate_processor(self, processor: ProcessorResult) -> None:
+
+        # we need to simulate the taskset to check if it is schedulable
+        end: int = self.algorithm.feasibility_interval(processor.taskset)
+        simulator: Simulator = Simulator(processor.taskset, self.algorithm, end)
+        results: SimulationResult = simulator.simulate()
+
+        processor.simulation_result = results
+        processor.schedulable = results.schedulable
 
     def check(self, taskset: TaskSet, processors: int, order: PartitioningOrder) -> SchedulabilityResult:
 
@@ -70,7 +64,24 @@ class SchedulabilityChecker:
             self.check_processor(pt) for pt in processors_tasks
         ]
 
-        # if any processor is unschedulable, the whole taskset is unschedulable
+        # if a processor is unschedulable analytically, we dont need to simulate
+        if any(pr.schedulable is False for pr in processor_results):
+            return SchedulabilityResult(
+                schedulable=False,
+                partitioning_successful=True,
+                processor_results=processor_results
+            )
+
+        # simulate each processor's taskset to check for schedulability
+        for pr in processor_results:
+
+            if pr.schedulable is None:
+                self.simulate_processor(pr)
+
+            # if a processor is unschedulable after simulation, we can return unschedulable
+            if pr.schedulable is False:
+                break
+
         return SchedulabilityResult(
             schedulable=all(pr.schedulable for pr in processor_results),
             partitioning_successful=True,

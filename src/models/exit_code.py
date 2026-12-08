@@ -1,0 +1,13 @@
+
+
+from enum import IntEnum
+
+
+class ExitCode(IntEnum):
+
+    SCHEDULABLE = 0
+    PARTITIONING_FAILED = 1
+    UNSUPPORTED = 2
+    ANALYTICALLY_UNSCHEDULABLE = 3
+    SIMULATION_UNSCHEDULABLE = 4
+
