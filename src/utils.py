@@ -1,9 +1,9 @@
 
 from typing import List, Union
 from pathlib import Path
+from collections.abc import Iterator
 
-from src.models import TaskSet, Task
-
+from src.models import TaskSet, Task, Job
 
 
 class TaskSetFactory:
@@ -31,4 +31,29 @@ class TaskSetFactory:
                 tasks.append(task)
 
         return TaskSet(tasks)
+
+
+def generate_jobs(taskset: TaskSet, start: int, end: int) -> Iterator[Job]:
+
+    # interval is [start, end), so we generate jobs for each task in the taskset that are released in this interval
+
+    for task in taskset.tasks:
+
+        k: int = max(0, (start - task.offset + task.period - 1) // task.period)
+
+        while True:
+
+            release_time: int = task.offset + k * task.period
+            if release_time >= end:
+                break
+
+            yield Job(
+                task=task,
+                release_time=release_time,
+                absolute_deadline=release_time + task.deadline,
+                remaining_execution_time=task.wcet,
+                id=f"{task.id}-{k}"
+            )
+
+            k += 1
 

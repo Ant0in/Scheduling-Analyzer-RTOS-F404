@@ -37,7 +37,7 @@ class TaskSet:
         return all(task.deadline == task.period for task in self.tasks)
 
     @property
-    def constraint_deadline(self) -> bool:
+    def constrained_deadline(self) -> bool:
         """Returns True if the task set has constrained deadlines."""
         # in particular, this means that all tasks have a deadline less than or equal to their period
         return all(task.deadline <= task.period for task in self.tasks)
@@ -45,8 +45,8 @@ class TaskSet:
     @property
     def arbitrary_deadline(self) -> bool:
         """Returns True if the task set has arbitrary deadlines."""
-        # in particular, this means that all tasks have a deadline greater than their period
-        return all(task.deadline > task.period for task in self.tasks)
+        # in particular, this means it's not constrained
+        return not self.constrained_deadline
 
     def __repr__(self) -> str:
 
@@ -54,7 +54,7 @@ class TaskSet:
         # edit: reworked it, still ugly but more informative
 
         return f'@ TaskSet [{self.id}] with {len(self.tasks)} tasks\n@ {"Asynchronous" if self.asynchronous else "Synchronous"}\n' \
-        f'@ {"Implicit" if self.implicit_deadline else "Constrained" if self.constraint_deadline else "Arbitrary"} deadlines\n' \
+        f'@ {"Implicit" if self.implicit_deadline else "Constrained" if self.constrained_deadline else "Arbitrary"} deadlines\n' \
         f'==========================\n' \
         f'{"".join([f"- {task}\n" for task in self.tasks])}'
 
