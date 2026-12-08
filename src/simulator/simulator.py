@@ -1,17 +1,17 @@
 
 from src.algorithms import SchedulingAlgorithmInterface
-from src.models import TaskSet, FeasibilityInterval, Job, SimulationResult, Execution
+from src.models import TaskSet, Job, SimulationResult, Execution
 from src.utils import generate_jobs
 
-from typing import List, Optional, Dict
+from typing import List, Tuple, Dict
 
 
 class Simulator:
 
-    def __init__(self, taskset: TaskSet, algorithm: SchedulingAlgorithmInterface, interval: FeasibilityInterval) -> None:
+    def __init__(self, taskset: TaskSet, algorithm: SchedulingAlgorithmInterface, end: int) -> None:
         self.taskset: TaskSet = taskset
         self.algorithm: SchedulingAlgorithmInterface = algorithm
-        self.interval: FeasibilityInterval = interval
+        self.end: int = end
 
     def simulate(self) -> SimulationResult:
 
@@ -20,13 +20,14 @@ class Simulator:
         execution_history: List[Execution] = []
 
         # generate jobs and group them by release time
+        # we start at 0 to account for jobs released before interval.start, which may have deadlines within the interval
         jobs_by_release: Dict[int, List[Job]] = {}
 
-        for job in generate_jobs(self.taskset, self.interval.start, self.interval.end):
+        for job in generate_jobs(self.taskset, 0, self.end):
             jobs_by_release.setdefault(job.release_time, []).append(job)
 
-        # now i simulate the scheduling from the start to the end of the feasibility interval
-        for current_time in range(self.interval.start, self.interval.end + 1):
+        # now i simulate the scheduling from 0 to the end of the feasibility interval
+        for current_time in range(0, self.end + 1):
 
             # release available jobs
             for job in jobs_by_release.get(current_time, []):
@@ -45,7 +46,7 @@ class Simulator:
                     )
 
             # the interval end is a boundary, not an execution step
-            if current_time == self.interval.end:
+            if current_time == self.end:
                 break
 
             # select and execute the highest priority job
@@ -60,12 +61,12 @@ class Simulator:
                     ready_jobs.remove(selected_job)
                     completed_jobs.append(selected_job)
 
-        # reach here means all jobs have been completed and no deadlines have been missed
+        # reach here means no deadline was missed in the simulation
         return SimulationResult(
             schedulable=True,
             completed_jobs=completed_jobs,
             missed_job=None,
             execution_history=execution_history,
-            end_time=self.interval.end
+            end_time=self.end
         )
 

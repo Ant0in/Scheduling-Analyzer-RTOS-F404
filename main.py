@@ -13,11 +13,10 @@ def main(algorithms):
             Task(offset=1, wcet=1, deadline=2, period=10, id="B"),
         ])
     
-    interval = FeasibilityInterval(start=0, end=5)
     print()
 
     for algorithm in algorithms:
-        simulator = Simulator(taskset, algorithm, interval)
+        simulator = Simulator(taskset, algorithm, 5)
         result = simulator.simulate()
 
         print(f"Algorithm: {algorithm.__class__.__name__}")

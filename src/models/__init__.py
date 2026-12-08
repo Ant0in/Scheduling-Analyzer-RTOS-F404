@@ -5,6 +5,7 @@ from .job import Job
 from .feasibility_interval import FeasibilityInterval
 from .simulation_result import SimulationResult
 from .execution import Execution
+from .schedulability import Schedulability
 
 from typing import List
 
@@ -20,6 +21,7 @@ __all__: List[str] = [
     "FeasibilityInterval",
     "SimulationResult",
     "Execution",
+    "Schedulability",
 
 ]
 

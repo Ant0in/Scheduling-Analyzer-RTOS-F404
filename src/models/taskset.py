@@ -2,6 +2,7 @@
 from dataclasses import dataclass, field
 from typing import List
 from uuid import uuid4
+from math import lcm
 
 from .task import Task
 
@@ -17,6 +18,27 @@ class TaskSet:
 
     tasks: List[Task]
     id: str = field(default_factory=lambda: str(uuid4()))
+
+    @property
+    def utilization(self) -> float:
+        """Returns the total utilization of the task set."""
+        return sum(task.utilization for task in self.tasks)
+
+    @property
+    def hyperperiod(self) -> int:
+        """Returns the hyperperiod of the task set."""
+        # we use lcm, same as in the course syllabus
+        return lcm(*(task.period for task in self.tasks))
+
+    @property
+    def max_offset(self) -> int:
+        """Returns the maximum offset of the task set."""
+        return max((task.offset for task in self.tasks), default=0)
+
+    @property
+    def max_deadline(self) -> int:
+        """Returns the maximum deadline of the task set."""
+        return max((task.deadline for task in self.tasks), default=0)
 
     @property
     def synchronous(self) -> bool:

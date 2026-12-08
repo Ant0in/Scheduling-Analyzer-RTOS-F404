@@ -20,6 +20,11 @@ class Task:
     period: int
     id: str = field(default_factory=lambda: str(uuid4()))
 
+    @property
+    def utilization(self) -> float:
+        """Returns the utilization of the task."""
+        return self.wcet / self.period
+
     def __repr__(self) -> str:
         return f"Task [{self.id}] {self.offset};{self.wcet};{self.deadline};{self.period}"
 
