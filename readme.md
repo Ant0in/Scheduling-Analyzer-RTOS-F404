@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/Version-1.1-red" alt="Version Badge"/>
   <img src="https://img.shields.io/badge/License-MIT-dark_green.svg" alt="License Badge"/>
   <img src="https://img.shields.io/badge/School-ULB-yellow" alt="School Badge"/>
-  <img src="https://github.com/Ant0in/RTOS-F404/actions/workflows/tests.yml/badge.svg" alt="Tests Badge"/>
+  <img src="https://github.com/Ant0in/Scheduling-Analyzer-RTOS-F404/actions/workflows/tests.yml/badge.svg" alt="Tests Badge"/>
 </div>
 
 # ⏱️ Real-Time Scheduling Project
