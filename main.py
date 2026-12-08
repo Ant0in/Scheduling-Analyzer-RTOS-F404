@@ -1,44 +1,34 @@
 
 
 from src.utils import TaskSetFactory, generate_jobs
-from src.models import TaskSet, Task, FeasibilityInterval, Schedulability
+from src.models import TaskSet, Task, FeasibilityInterval, Schedulability, PartitioningOrder
 from src.algorithms import EarliestDeadlineFirst, DeadlineMonotonic, RateMonotonic
 from src.simulator.simulator import Simulator
+from src.partitioning import FirstFit, NextFit, BestFit, WorstFit
 
 
 
 
 if __name__ == "__main__":
 
-    taskset1 = TaskSet([
-        Task(offset=0, wcet=1, deadline=3, period=3),
-        Task(offset=0, wcet=1, deadline=5, period=5)
+    taskset = TaskSet([
+        Task(offset=0, wcet=6, deadline=10, period=10),
+        Task(offset=0, wcet=6, deadline=10, period=10),
+        Task(offset=0, wcet=6, deadline=10, period=10)
     ])
 
-    taskset2 = TaskSet([
-        Task(offset=1, wcet=1, deadline=3, period=3),
-        Task(offset=2, wcet=1, deadline=5, period=5)
-    ])
+    algorithms = [
+        FirstFit(),
+        NextFit(),
+        BestFit(),
+        WorstFit()
+    ]
 
-    taskset3 = TaskSet([
-        Task(offset=1, wcet=1, deadline=3, period=3),
-        Task(offset=2, wcet=1, deadline=7, period=5)
-    ])
+    for algorithm in algorithms:
 
-    rm = RateMonotonic()
-    dm = DeadlineMonotonic()
-    edf = EarliestDeadlineFirst()
+        for order in PartitioningOrder:
 
-    assert rm.feasibility_interval(taskset1) == 2
-    assert dm.feasibility_interval(taskset1) == 2
-    assert edf.feasibility_interval(taskset1) == 2
-
-    assert rm.feasibility_interval(taskset2) == 17
-    assert dm.feasibility_interval(taskset2) == 17
-    assert edf.feasibility_interval(taskset2) == 32
-
-    assert rm.feasibility_interval(taskset3) == 122
-    assert dm.feasibility_interval(taskset3) == 122
-    assert edf.feasibility_interval(taskset3) == 32
+            assert algorithm.partition(taskset, 2, order) is None
+            assert algorithm.partition(taskset, 3, order) is not None
     
 

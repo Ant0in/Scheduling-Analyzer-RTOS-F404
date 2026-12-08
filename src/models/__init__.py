@@ -6,6 +6,7 @@ from .feasibility_interval import FeasibilityInterval
 from .simulation_result import SimulationResult
 from .execution import Execution
 from .schedulability import Schedulability
+from .partitioning_order import PartitioningOrder
 
 from typing import List
 
@@ -22,6 +23,7 @@ __all__: List[str] = [
     "SimulationResult",
     "Execution",
     "Schedulability",
+    "PartitioningOrder",
 
 ]
 
