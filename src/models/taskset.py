@@ -19,6 +19,10 @@ class TaskSet:
     tasks: List[Task]
     id: str = field(default_factory=lambda: str(uuid4()))
 
+    def demand_bound_function(self, t: int) -> int:
+        """Returns the demand bound function of the task set at time t."""
+        return sum(task.demand_bound_function(t) for task in self.tasks)
+
     @property
     def utilization(self) -> float:
         """Returns the total utilization of the task set."""
@@ -39,6 +43,36 @@ class TaskSet:
     def max_deadline(self) -> int:
         """Returns the maximum deadline of the task set."""
         return max((task.deadline for task in self.tasks), default=0)
+
+    @staticmethod
+    def compute_busy_period(tasks: List[Task]) -> int:
+
+        if not tasks:
+            return 0
+
+        if sum(task.utilization for task in tasks) > 1:
+            raise ValueError("Busy period is only defined for task sets with utilization < 1.")
+
+        length: int = sum(task.wcet for task in tasks)
+
+        while True:
+
+            next_length: int = sum(((length + task.period - 1) // task.period) * task.wcet for task in tasks)
+
+            if next_length == length:
+                return length
+
+            length = next_length
+
+    @property
+    def busy_period(self) -> int:
+
+        """Returns the busy period of the task set."""
+
+        if not self.synchronous:
+            raise ValueError("Busy period is only defined for synchronous task sets.")
+
+        return self.compute_busy_period(self.tasks)
 
     @property
     def synchronous(self) -> bool:

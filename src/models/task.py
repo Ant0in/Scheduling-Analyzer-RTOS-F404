@@ -25,6 +25,10 @@ class Task:
         """Returns the utilization of the task."""
         return self.wcet / self.period
 
+    def demand_bound_function(self, t: int) -> int:
+        """Returns the demand bound function of the task at time t."""
+        return max(0, (t - self.deadline) // self.period + 1) * self.wcet
+
     def __repr__(self) -> str:
         return f"Task [{self.id}] {self.offset};{self.wcet};{self.deadline};{self.period}"
 
