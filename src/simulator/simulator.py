@@ -54,7 +54,12 @@ class Simulator:
 
                 selected_job: Job = self.algorithm.assign_priority(ready_jobs)
                 selected_job.remaining_execution_time -= 1
-                execution_history.append(Execution(job=selected_job, start_time=current_time, end_time=current_time + 1))
+
+                # update history of execution
+                if execution_history and execution_history[-1].job == selected_job and execution_history[-1].end_time == current_time:
+                    execution_history[-1].end_time += 1
+                else:
+                    execution_history.append(Execution(job=selected_job, start_time=current_time, end_time=current_time + 1))
 
                 # remove completed jobs from the ready queue (et = 0)
                 if selected_job.remaining_execution_time == 0:
