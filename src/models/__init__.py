@@ -1,0 +1,17 @@
+
+from .task import Task
+from .taskset import TaskSet
+
+from typing import List
+
+
+# This file is used to create a model package. It shouldn't be imported as a standalone module, but rather as a package.
+# It contains the models used in this project.
+
+__all__: List[str] = [
+
+    "Task",
+    "TaskSet",
+
+]
+

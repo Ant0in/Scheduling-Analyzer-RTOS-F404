@@ -1,0 +1,35 @@
+
+from dataclasses import dataclass, field
+from uuid import uuid4
+
+
+@dataclass
+class Task:
+
+    """
+    A task is a unit of work that needs to be scheduled. It has:
+    - `offset`: the time at which the task is released
+    - `wcet`: the worst-case execution time of the task
+    - `deadline`: the time by which the task must be completed
+    - `period`: the time between two consecutive releases of the task
+    """
+
+    offset: int
+    wcet: int
+    deadline: int
+    period: int
+    id: str = field(default_factory=lambda: str(uuid4()))
+
+    def __repr__(self) -> str:
+        return f"Task [{self.id}] {self.offset};{self.wcet};{self.deadline};{self.period}"
+
+    @classmethod
+    def from_string(cls, task_str: str) -> "Task":
+        """The string representation of a task is: `offset;wcet;deadline;period`."""
+        # I made this for convenience, will be used by utils at some point
+        offset, wcet, deadline, period = map(int, task_str.split(";"))
+        return cls(offset, wcet, deadline, period)
+
+    def __hash__(self) -> int:
+        return hash(self.id)
+
