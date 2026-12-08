@@ -44,30 +44,6 @@ class TaskSet:
         """Returns the maximum deadline of the task set."""
         return max((task.deadline for task in self.tasks), default=0)
 
-    @staticmethod
-    def compute_busy_period(tasks: List[Task]) -> int:
-
-        if not tasks:
-            return 0
-
-        if sum(task.utilization for task in tasks) > 1:
-            raise ValueError("Busy period is only defined for task sets with utilization < 1.")
-
-        length: int = sum(task.wcet for task in tasks)
-        hyperperiod: int = lcm(*(task.period for task in tasks))
-
-        while True:
-
-            next_length: int = sum(((length + task.period - 1) // task.period) * task.wcet for task in tasks)
-
-            if next_length > hyperperiod:
-                raise RuntimeError("Busy period exceeds hyperperiod, which should not happen for task sets with utilization < 1.")
-
-            if next_length == length:
-                return length
-
-            length = next_length
-
     @property
     def busy_period(self) -> int:
 
@@ -107,6 +83,32 @@ class TaskSet:
         """Returns True if the task set has arbitrary deadlines."""
         # in particular, this means it's not constrained
         return not self.constrained_deadline
+
+    @staticmethod
+    def compute_busy_period(tasks: List[Task]) -> int:
+
+        """Computes the busy period of a set of tasks."""
+
+        if not tasks:
+            return 0
+
+        if sum(task.utilization for task in tasks) > 1:
+            raise ValueError("Busy period is only defined for task sets with utilization < 1.")
+
+        length: int = sum(task.wcet for task in tasks)
+        hyperperiod: int = lcm(*(task.period for task in tasks))
+
+        while True:
+
+            next_length: int = sum(((length + task.period - 1) // task.period) * task.wcet for task in tasks)
+
+            if next_length > hyperperiod:
+                raise RuntimeError("Busy period exceeds hyperperiod, which should not happen for task sets with utilization < 1.")
+
+            if next_length == length:
+                return length
+
+            length = next_length
 
     def __repr__(self) -> str:
 

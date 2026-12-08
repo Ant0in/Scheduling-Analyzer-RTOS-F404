@@ -11,6 +11,13 @@ from .schedulability import Schedulability
 @dataclass
 class SchedulabilityResult:
 
+    """
+    A class that represents the result of checking the schedulability of a task set on multiple processors. It has:
+    - `schedulable`: Whether the task set is schedulable.
+    - `partitioning_successful`: Whether the partitioning algorithm was successful.
+    - `processor_results`: A list of the results from each processor.
+    """
+
     schedulable: bool
     partitioning_successful: bool
     processor_results: List[ProcessorResult] = field(default_factory=list)

@@ -35,6 +35,8 @@ class TaskSetFactory:
 
 def generate_jobs(taskset: TaskSet, start: int, end: int) -> Iterator[Job]:
 
+    """Generates jobs for a given task set within a specified time interval."""
+
     # interval is [start, end), so we generate jobs for each task in the taskset that are released in this interval
 
     for task in taskset.tasks:

@@ -11,23 +11,26 @@ class SchedulingAlgorithmInterface(ABC):
 
     @abstractmethod
     def assign_priority(self, jobs: List[Job]) -> Job:
+        """Assigns priority to jobs based on the scheduling algorithm's policy."""
         pass
 
     @abstractmethod
     def feasibility_interval(self, taskset: TaskSet) -> int:
+        """Computes the feasibility interval for a given task set."""
         pass
 
     @abstractmethod
     def analytical_test(self, taskset: TaskSet) -> Schedulability:
+        """Performs an analytical test to determine the schedulability of a task set."""
         pass
 
-    def necessary_condition(self, taskset: TaskSet) -> bool:
+    def _necessary_condition(self, taskset: TaskSet) -> bool:
         # this is a necessary condition for schedulability, but not sufficient
         # in particular, checks if utilization is less than or equal to 1
         # and if all tasks have a wcet less than or equal to their deadline (or else they can never be scheduled)
         return (taskset.utilization <= 1) and all(task.wcet <= task.deadline for task in taskset.tasks)
 
-    def ftp_feasibility_interval(self, taskset: TaskSet, ordered_tasks: List[Task]) -> int:
+    def _ftp_feasibility_interval(self, taskset: TaskSet, ordered_tasks: List[Task]) -> int:
 
         # no task means a feasibility interval of 0
         if not ordered_tasks:
@@ -52,7 +55,7 @@ class SchedulingAlgorithmInterface(ABC):
         # this is not a tight bound, but it is a bound nonetheless, and it is sufficient for my purposes
         return taskset.hyperperiod * 2 + taskset.max_offset
 
-    def response_time_analysis(self, ordered_tasks: List[Task]) -> bool:
+    def _response_time_analysis(self, ordered_tasks: List[Task]) -> bool:
 
         if sum(task.utilization for task in ordered_tasks) > 1:
             return False
@@ -93,7 +96,7 @@ class SchedulingAlgorithmInterface(ABC):
 
         return True
 
-    def processor_demand_analysis(self, taskset: TaskSet) -> bool:
+    def _processor_demand_analysis(self, taskset: TaskSet) -> bool:
 
         if taskset.utilization > 1:
             return False
@@ -117,10 +120,10 @@ class SchedulingAlgorithmInterface(ABC):
 
         return True
 
-    def ftp_analytical_test(self, taskset: TaskSet, ordered_tasks: List[Task]) -> Schedulability:
+    def _ftp_analytical_test(self, taskset: TaskSet, ordered_tasks: List[Task]) -> Schedulability:
 
         # if necessary is not satisfied, unschedulable
-        if not self.necessary_condition(taskset):
+        if not self._necessary_condition(taskset):
             return Schedulability.UNSCHEDULABLE
 
         # no tasks, schedulable
@@ -138,7 +141,7 @@ class SchedulingAlgorithmInterface(ABC):
                 return Schedulability.SCHEDULABLE
 
         # response time analysis can be applied to all deadline types
-        if self.response_time_analysis(ordered_tasks):
+        if self._response_time_analysis(ordered_tasks):
             return Schedulability.SCHEDULABLE
 
         # response time analysis failed, but if the task set is synchronous, it is unschedulable

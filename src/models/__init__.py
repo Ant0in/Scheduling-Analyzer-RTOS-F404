@@ -2,7 +2,6 @@
 from .task import Task
 from .taskset import TaskSet
 from .job import Job
-from .feasibility_interval import FeasibilityInterval
 from .simulation_result import SimulationResult
 from .execution import Execution
 from .schedulability import Schedulability
@@ -22,7 +21,6 @@ __all__: List[str] = [
     "Task",
     "TaskSet",
     "Job",
-    "FeasibilityInterval",
     "SimulationResult",
     "Execution",
     "Schedulability",

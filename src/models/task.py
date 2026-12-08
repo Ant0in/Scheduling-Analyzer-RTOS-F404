@@ -22,6 +22,9 @@ class Task:
 
     def __post_init__(self) -> None:
 
+        # post init is called after the dataclass is initialized, we can use it to validate the values of the attributes
+        # we want to make sure that the offset is non-negative, wcet is positive, deadline is positive, and period is positive
+
         if self.offset < 0:
             raise ValueError("Offset must be non-negative.")
 
@@ -43,15 +46,29 @@ class Task:
         """Returns the demand bound function of the task at time t."""
         return max(0, (t - self.deadline) // self.period + 1) * self.wcet
 
-    def __repr__(self) -> str:
-        return f"Task [{self.id}] {self.offset};{self.wcet};{self.deadline};{self.period}"
-
     @classmethod
     def from_string(cls, task_str: str) -> "Task":
         """The string representation of a task is: `offset;wcet;deadline;period`."""
         # I made this for convenience, will be used by utils at some point
         offset, wcet, deadline, period = map(int, task_str.split(";"))
         return cls(offset, wcet, deadline, period)
+
+    @classmethod
+    def from_tuple(cls, task_tuple: tuple) -> "Task":
+        
+        """The tuple representation of a task is: `(offset, wcet, deadline, period)`. ID can be provided as well"""
+
+        if len(task_tuple) == 4:
+            offset, wcet, deadline, period = task_tuple
+            return cls(offset, wcet, deadline, period)
+        elif len(task_tuple) == 5:
+            offset, wcet, deadline, period, id = task_tuple
+            return cls(offset, wcet, deadline, period, id)
+        else:
+            raise ValueError("Task tuple must have 4 or 5 elements.")
+
+    def __repr__(self) -> str:
+        return f"Task [{self.id}] {self.offset};{self.wcet};{self.deadline};{self.period}"
 
     def __hash__(self) -> int:
         return hash(self.id)

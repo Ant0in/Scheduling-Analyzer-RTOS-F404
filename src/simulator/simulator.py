@@ -8,7 +8,13 @@ from typing import List, Dict
 
 class Simulator:
 
+    """
+    A class that simulates the scheduling of a task set using a specified scheduling algorithm.\n
+    The `simulate` method runs the simulation and returns a `SimulationResult` object containing the results of the simulation.
+    """
+
     def __init__(self, taskset: TaskSet, algorithm: SchedulingAlgorithmInterface, end: int) -> None:
+
         self.taskset: TaskSet = taskset
         self.algorithm: SchedulingAlgorithmInterface = algorithm
         self.end: int = end
