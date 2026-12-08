@@ -48,9 +48,9 @@ class SchedulingAlgorithmInterface(ABC):
 
             return start + taskset.hyperperiod
 
-        # for asynchronous arbitrary deadline task sets, i use the configuration bound,
-        # which is the maximum offset plus the number of configurations times the hyperperiod
-        return self.configuration_feasibility_interval(taskset)
+        # for asynchronous arbitrary deadline task sets, i use hyperperiod*2 + max_offset
+        # this is not a tight bound, but it is a bound nonetheless, and it is sufficient for my purposes
+        return taskset.hyperperiod * 2 + taskset.offset
 
     def response_time_analysis(self, ordered_tasks: List[Task]) -> bool:
 
@@ -148,15 +148,4 @@ class SchedulingAlgorithmInterface(ABC):
         # if we reach this point, we have an asynchronous task set with arbitrary deadlines, and we dont know (or maybe we do,
         # but I personally don't know lol) - I read that response time was only sufficient and not necessary for async sooo...
         return Schedulability.UNKNOWN
-
-    def configuration_feasibility_interval(self, taskset: TaskSet) -> int:
-
-        configurations: int = 1
-
-        for task in taskset.tasks:
-
-            number_of_jobs: int = (task.deadline + task.period - 1) // task.period
-            configurations *= (task.wcet + 1) ** number_of_jobs
-
-        return taskset.max_offset + configurations * taskset.hyperperiod
 

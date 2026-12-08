@@ -20,6 +20,20 @@ class Task:
     period: int
     id: str = field(default_factory=lambda: str(uuid4()))
 
+    def __post_init__(self) -> None:
+
+        if self.offset < 0:
+            raise ValueError("Offset must be non-negative.")
+
+        if self.wcet <= 0:
+            raise ValueError("WCET must be positive.")
+
+        if self.deadline <= 0:
+            raise ValueError("Deadline must be positive.")
+
+        if self.period <= 0:
+            raise ValueError("Period must be positive.")
+
     @property
     def utilization(self) -> float:
         """Returns the utilization of the task."""

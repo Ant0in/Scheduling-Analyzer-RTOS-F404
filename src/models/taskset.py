@@ -54,10 +54,14 @@ class TaskSet:
             raise ValueError("Busy period is only defined for task sets with utilization < 1.")
 
         length: int = sum(task.wcet for task in tasks)
+        hyperperiod: int = lcm(*(task.period for task in tasks))
 
         while True:
 
             next_length: int = sum(((length + task.period - 1) // task.period) * task.wcet for task in tasks)
+
+            if next_length > hyperperiod:
+                raise RuntimeError("Busy period exceeds hyperperiod, which should not happen for task sets with utilization < 1.")
 
             if next_length == length:
                 return length
