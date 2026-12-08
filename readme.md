@@ -3,10 +3,9 @@
 <!-- pretty badges -->
 <div align="center">
   <img src="https://img.shields.io/badge/Language-Python-blue" alt="Language Badge"/>
-  <img src="https://img.shields.io/badge/Version-1.0.0-blue" alt="Version Badge"/>
+  <img src="https://img.shields.io/badge/Version-1.1-red" alt="Version Badge"/>
   <img src="https://img.shields.io/badge/License-MIT-dark_green.svg" alt="License Badge"/>
   <img src="https://img.shields.io/badge/School-ULB-yellow" alt="School Badge"/>
-  <img src="https://img.shields.io/badge/Tests-143%20passed-brightgreen" alt="Tests Badge"/>
 </div>
 
 # ⏱️ Real-Time Scheduling Project
