@@ -2,7 +2,7 @@
 from typing import List
 
 from .scheduling_algorithm_interface import SchedulingAlgorithmInterface
-from src.models import Job, TaskSet, FeasibilityInterval, Schedulability
+from src.models import Job, TaskSet, Schedulability
 
 
 class EarliestDeadlineFirst(SchedulingAlgorithmInterface):
@@ -26,7 +26,7 @@ class EarliestDeadlineFirst(SchedulingAlgorithmInterface):
 
         # if necessary is not satisfied, unschedulable
         if not self.necessary_condition(taskset):
-            return Schedulability.NOT_SCHEDULABLE
+            return Schedulability.UNSCHEDULABLE
 
         # for implicit deadlines, the necessary condition is also sufficient
         if taskset.implicit_deadline:

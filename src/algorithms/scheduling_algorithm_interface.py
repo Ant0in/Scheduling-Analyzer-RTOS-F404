@@ -50,7 +50,7 @@ class SchedulingAlgorithmInterface(ABC):
 
         # for asynchronous arbitrary deadline task sets, i use hyperperiod*2 + max_offset
         # this is not a tight bound, but it is a bound nonetheless, and it is sufficient for my purposes
-        return taskset.hyperperiod * 2 + taskset.offset
+        return taskset.hyperperiod * 2 + taskset.max_offset
 
     def response_time_analysis(self, ordered_tasks: List[Task]) -> bool:
 
