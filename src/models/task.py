@@ -48,10 +48,23 @@ class Task:
 
     @classmethod
     def from_string(cls, task_str: str) -> "Task":
-        """The string representation of a task is: `offset;wcet;deadline;period`."""
+
+        """The string representation of a task is: `offset;wcet;deadline;period` `id` can be provided as the last element."""
         # I made this for convenience, will be used by utils at some point
-        offset, wcet, deadline, period = map(int, task_str.split(";"))
-        return cls(offset, wcet, deadline, period)
+
+        if not task_str:
+            raise ValueError("Task string cannot be empty.")
+
+        parts: list[str] = task_str.split(";")
+
+        if len(parts) == 4:
+            offset, wcet, deadline, period = map(int, parts)
+            return cls(offset, wcet, deadline, period)
+        elif len(parts) == 5:
+            offset, wcet, deadline, period, id = parts
+            return cls(int(offset), int(wcet), int(deadline), int(period), id)
+        else:
+            raise ValueError("Task string must have 4 or 5 elements.")
 
     @classmethod
     def from_tuple(cls, task_tuple: tuple) -> "Task":
